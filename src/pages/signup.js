@@ -1,26 +1,11 @@
 import { useState } from "react";
-import Link from "next/link";
 import { supabase } from "../../lib/supabaseClient";
-
-const inputStyle = {
-  width: "100%",
-  border: "1px solid #e0e0e0",
-  borderRadius: "6px",
-  padding: "10px 12px",
-  fontSize: "14px",
-  color: "#1a1a2e",
-  backgroundColor: "#f5f3f0",
-  outline: "none",
-  boxSizing: "border-box",
-};
-
-const labelStyle = {
-  display: "block",
-  fontSize: "13px",
-  fontWeight: "600",
-  color: "#1a1a2e",
-  marginBottom: "6px",
-};
+import AuthCard from "@/components/AuthCard";
+import { VStack } from "@astryxdesign/core/Layout";
+import { Link } from "@astryxdesign/core/Link";
+import { Button } from "@astryxdesign/core/Button";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Banner } from "@astryxdesign/core/Banner";
 
 export default function Signup() {
   const [email, setEmail] = useState("");
@@ -64,164 +49,68 @@ export default function Signup() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#f5f3f0",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "24px",
-      }}
-    >
-      <div
-        style={{
-          backgroundColor: "#FCFAFA",
-          borderRadius: "12px",
-          padding: "40px",
-          width: "100%",
-          maxWidth: "400px",
-          boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
-        }}
-      >
-        <h2
-          style={{
-            fontSize: "22px",
-            fontWeight: "800",
-            color: "#1a1a2e",
-            textAlign: "center",
-            marginBottom: "28px",
-          }}
-        >
-          Create Account
-        </h2>
-
-        {success ? (
-          <div
-            style={{
-              backgroundColor: "#dcfce7",
-              border: "1px solid #86efac",
-              color: "#166534",
-              borderRadius: "6px",
-              padding: "16px",
-              fontSize: "14px",
-              textAlign: "center",
-              lineHeight: "1.6",
-            }}
-          >
-            <p style={{ fontWeight: 700, marginBottom: "6px" }}>
-              Almost there!
-            </p>
-            <p>
-              Check your email and click the confirmation link to activate your
-              account.
-            </p>
-          </div>
-        ) : (
-          <>
-            {error && (
-              <div
-                style={{
-                  backgroundColor: "#fde8e8",
-                  border: "1px solid #f5c6c6",
-                  color: "#b91c1c",
-                  borderRadius: "6px",
-                  padding: "10px 14px",
-                  fontSize: "13px",
-                  marginBottom: "16px",
-                }}
-              >
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSignup}>
-              <div style={{ marginBottom: "16px" }}>
-                <label style={labelStyle}>Email</label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  style={inputStyle}
-                />
-              </div>
-
-              <div style={{ marginBottom: "16px" }}>
-                <label style={labelStyle}>Password</label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  style={inputStyle}
-                />
-              </div>
-
-              <div style={{ marginBottom: "24px" }}>
-                <label style={labelStyle}>Confirm Password</label>
-                <input
-                  type="password"
-                  required
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder="••••••••"
-                  style={inputStyle}
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                style={{
-                  width: "100%",
-                  backgroundColor: "#1a1a2e",
-                  color: "#FCFAFA",
-                  border: "none",
-                  borderRadius: "6px",
-                  padding: "13px",
-                  fontSize: "15px",
-                  fontWeight: "700",
-                  cursor: loading ? "not-allowed" : "pointer",
-                  opacity: loading ? 0.7 : 1,
-                  transition: "opacity 0.2s",
-                }}
-                onMouseEnter={(e) => {
-                  if (!loading) e.currentTarget.style.opacity = "0.8";
-                }}
-                onMouseLeave={(e) => {
-                  if (!loading) e.currentTarget.style.opacity = "1";
-                }}
-              >
-                {loading ? "Creating account…" : "Create Account"}
-              </button>
-            </form>
-          </>
-        )}
-
-        <p
-          style={{
-            textAlign: "center",
-            fontSize: "13px",
-            color: "#666666",
-            marginTop: "24px",
-          }}
-        >
+    <AuthCard
+      title="Create account"
+      footer={
+        <>
           Already have an account?{" "}
-          <Link
-            href="/login"
-            style={{
-              color: "#1a1a2e",
-              fontWeight: 700,
-              textDecoration: "underline",
-            }}
-          >
+          <Link href="/login" color="primary" weight="semibold">
             Sign in
           </Link>
-        </p>
-      </div>
-    </div>
+        </>
+      }
+    >
+      {success ? (
+        <Banner
+          status="success"
+          title="Almost there!"
+          description="Check your email and click the confirmation link to activate your account."
+        />
+      ) : (
+        <form onSubmit={handleSignup}>
+          <VStack gap={4}>
+            {error && <Banner status="error" title={error} />}
+
+            <TextInput
+              label="Email"
+              type="email"
+              required
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={setEmail}
+            />
+            <TextInput
+              label="Password"
+              description="At least 6 characters."
+              type="password"
+              required
+              autoComplete="new-password"
+              placeholder="••••••••"
+              value={password}
+              onChange={setPassword}
+            />
+            <TextInput
+              label="Confirm password"
+              type="password"
+              required
+              autoComplete="new-password"
+              placeholder="••••••••"
+              value={confirm}
+              onChange={setConfirm}
+            />
+
+            <Button
+              type="submit"
+              label={loading ? "Creating account…" : "Create account"}
+              variant="primary"
+              size="lg"
+              width="100%"
+              isLoading={loading}
+            />
+          </VStack>
+        </form>
+      )}
+    </AuthCard>
   );
 }

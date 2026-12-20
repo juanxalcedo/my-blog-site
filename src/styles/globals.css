@@ -29,6 +29,8 @@
 @theme inline {
   --color-primary: var(--primary);
   --color-secondary: var(--secondary);
+  /* bg-page: the 3K theme's page color (black), for the shared header/footer. */
+  --color-page: var(--color-background-body);
   --font-sans: system-ui, -apple-system, sans-serif;
 }
 
@@ -95,9 +97,4 @@
   ::-webkit-scrollbar-thumb:hover {
     background: var(--primary);
   }
-}
-
-@media (min-width: 640px) {
-  .footer-contact { justify-self: center; }
-  .footer-connect { justify-self: end; }
 }

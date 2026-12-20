@@ -1,21 +1,21 @@
-import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "@/context/CartContext";
 import { useState } from "react";
 import { useRouter } from "next/router";
-import { FiSearch, FiShoppingCart, FiSliders } from "react-icons/fi";
+import { FiShoppingCart, FiSliders } from "react-icons/fi";
+import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
+import { VStack, HStack } from "@astryxdesign/core/Layout";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Button } from "@astryxdesign/core/Button";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Badge } from "@astryxdesign/core/Badge";
 
 const GENRES = [
   { label: "House", value: "House" },
   { label: "Techno", value: "Techno" },
   { label: "Tech House", value: "Tech House" },
   { label: "Drum & Bass", value: "Drum & Bass" },
-];
-
-const COLLECTIONS = [
-  //{ label: "Sale", href: "/shop" },
-  //{ label: "Pre-Orders", href: "/shop" },
-  //{ label: "Vinyl Only", href: "/shop" },
 ];
 
 export default function Navbar() {
@@ -27,6 +27,7 @@ export default function Navbar() {
 
   const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
 
+  // Unchanged: search goes to /shop?search=...
   const handleSearch = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -36,341 +37,142 @@ export default function Navbar() {
     }
   };
 
+  // Highlight the genre (or "All") the shop page is currently showing.
+  const onShop = router.pathname === "/shop";
+  const currentGenre = onShop ? router.query.genre : undefined;
+
+  // The search box + button. A real <form> so Enter submits it.
+  const searchForm = (isMobile) => (
+    <form onSubmit={handleSearch}>
+      <HStack gap={2} vAlign="end">
+        <TextInput
+          label="Search records"
+          isLabelHidden
+          type="search"
+          startIcon="search"
+          placeholder="Search vinyl..."
+          value={searchQuery}
+          onChange={setSearchQuery}
+          hasAutoFocus={isMobile}
+          width={isMobile ? "100%" : 280}
+        />
+        <Button type="submit" label="Search" />
+      </HStack>
+    </form>
+  );
+
+  // "All" + one link per genre.
+  const genreLinks = (onPick) => (
+    <>
+      <TopNavItem
+        label="All"
+        href="/shop"
+        isSelected={onShop && !currentGenre}
+        onClick={onPick}
+      />
+      {GENRES.map((genre) => (
+        <TopNavItem
+          key={genre.label}
+          label={genre.label}
+          href={`/shop?genre=${encodeURIComponent(genre.value)}`}
+          isSelected={currentGenre === genre.value}
+          onClick={onPick}
+        />
+      ))}
+    </>
+  );
+
+  const cartButton = (
+    <Button
+      label="Cart"
+      variant="ghost"
+      href="/cart"
+      icon={<Icon icon={FiShoppingCart} size="sm" />}
+      endContent={cartCount > 0 ? <Badge label={cartCount} /> : undefined}
+    />
+  );
+
   return (
-    <nav
-      style={{
-        backgroundColor: "#FCFAFA",
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-        color: "black",
-        boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-      }}
-    >
-      {/* ── DESKTOP NAV ── */}
-      <div
-        className="hidden sm:block"
-        style={{ padding: "16px 40px 16px 16px" }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            marginBottom: "16px",
-            position: "relative",
-          }}
-        >
-          {/* Logo */}
-          <Link href="/">
-            <Image
-              src="/images/Crop3kLogoWhite.jpg"
-              alt="3K Records Logo"
-              width={0}
-              height={0}
-              sizes="100vw"
-              style={{ height: "60px", width: "auto", borderRadius: "4px" }}
-            />
-          </Link>
+    // sticky top-0 z-50: the header stays at the top while scrolling.
+    // bg-page: the theme's page color (see globals.css), so content doesn't
+    // show through the sticky header, and pages not yet migrated get a black bar.
+    <VStack gap={0} className="sticky top-0 z-50 bg-page">
+      <TopNav
+        label="Main navigation"
+        heading={
+          <TopNavHeading
+            headingHref="/"
+            logoLabel="3K Records home"
+            logo={
+              <Image
+                src="/images/3klogo-header.jpg"
+                alt=""
+                width={480}
+                height={300}
+                priority
+                className="h-12 w-auto"
+              />
+            }
+          />
+        }
+        centerContent={
+          // Desktop only: search in the middle of the bar.
+          <HStack className="hidden sm:flex">{searchForm(false)}</HStack>
+        }
+        endContent={
+          <>
+            {/* Desktop: text links + cart */}
+            <HStack gap={1} vAlign="center" className="hidden sm:flex">
+              <TopNavItem label="Account" href="/account/orders" />
+              <TopNavItem label="Login" href="/login" />
+              {cartButton}
+            </HStack>
 
-          {/* Search Bar - Centered */}
-          <form
-            onSubmit={handleSearch}
-            style={{
-              position: "absolute",
-              left: "50%",
-              transform: "translateX(-50%)",
-              display: "flex",
-            }}
-          >
-            <input
-              type="text"
-              placeholder="Search vinyl..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              style={{
-                padding: "8px 16px",
-                borderRadius: "4px 0 0 4px",
-                backgroundColor: "#f5f3f0",
-                color: "#1a1a2e",
-                fontSize: "14px",
-                outline: "none",
-                width: "256px",
-                border: "none",
-              }}
-            />
-            <button
-              type="submit"
-              style={{
-                padding: "8px 16px",
-                backgroundColor: "#1a1a2e",
-                color: "white",
-                borderRadius: "0 4px 4px 0",
-                fontSize: "14px",
-                border: "none",
-                cursor: "pointer",
-              }}
-            >
-              Search
-            </button>
-          </form>
+            {/* Phone: icons that open the search / genre panels below */}
+            <HStack gap={1} vAlign="center" className="flex sm:hidden">
+              <IconButton
+                label="Search"
+                variant="ghost"
+                icon={<Icon icon="search" size="sm" />}
+                onClick={() => {
+                  setMobileSearchOpen(!mobileSearchOpen);
+                  setMobileFiltersOpen(false);
+                }}
+              />
+              <IconButton
+                label="Genres"
+                variant="ghost"
+                icon={<Icon icon={FiSliders} size="sm" />}
+                onClick={() => {
+                  setMobileFiltersOpen(!mobileFiltersOpen);
+                  setMobileSearchOpen(false);
+                }}
+              />
+              <TopNavItem label="Login" href="/login" />
+              {cartButton}
+            </HStack>
+          </>
+        }
+      />
 
-          {/* Right Side Links */}
-          <div
-            style={{
-              marginLeft: "auto",
-              display: "flex",
-              gap: "24px",
-              alignItems: "center",
-            }}
-          >
-            <Link
-              href="/account/orders"
-              style={{ color: "black", fontSize: "14px" }}
-            >
-              Account
-            </Link>
-            <Link href="/login" style={{ color: "black", fontSize: "14px" }}>
-              Login
-            </Link>
-            <Link
-              href="/cart"
-              style={{ position: "relative", color: "black", fontSize: "14px" }}
-            >
-              Cart
-              {cartCount > 0 && (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: "-8px",
-                    right: "-12px",
-                    backgroundColor: "#1a1a2e",
-                    color: "white",
-                    fontSize: "10px",
-                    fontWeight: "bold",
-                    borderRadius: "50%",
-                    width: "20px",
-                    height: "20px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-          </div>
-        </div>
+      {/* Desktop: genre row under the bar */}
+      <HStack gap={2} hAlign="center" paddingBlockEnd={2} className="hidden sm:flex">
+        {genreLinks()}
+      </HStack>
 
-        {/* Desktop Genre Links */}
-        <div
-          style={{
-            display: "flex",
-            gap: "24px",
-            fontSize: "14px",
-            overflowX: "auto",
-            justifyContent: "center",
-          }}
-        >
-          <Link href="/shop" style={{ color: "black", whiteSpace: "nowrap" }}>
-            All
-          </Link>
-          {GENRES.map((genre) => (
-            <Link
-              key={genre.label}
-              href={`/shop?genre=${encodeURIComponent(genre.value)}`}
-              style={{ color: "black", whiteSpace: "nowrap" }}
-            >
-              {genre.label}
-            </Link>
-          ))}
-          {COLLECTIONS.length > 0 && <span style={{ color: "#ccc" }}>|</span>}
-          {COLLECTIONS.map((collection) => (
-            <Link
-              key={collection.label}
-              href={collection.href}
-              style={{ color: "black", whiteSpace: "nowrap" }}
-            >
-              {collection.label}
-            </Link>
-          ))}
-        </div>
-      </div>
+      {/* Phone: search panel */}
+      {mobileSearchOpen && (
+        <VStack paddingInline={4} paddingBlockEnd={3} className="sm:hidden">
+          {searchForm(true)}
+        </VStack>
+      )}
 
-      {/* ── MOBILE NAV ── */}
-      <div className="sm:hidden" style={{ padding: "12px 16px" }}>
-        {/* Mobile Top Row */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          {/* Logo */}
-          <Link href="/">
-            <Image
-              src="/images/Crop3kLogoWhite.jpg"
-              alt="3K Records Logo"
-              width={0}
-              height={0}
-              sizes="100vw"
-              style={{ height: "50px", width: "auto", borderRadius: "4px" }}
-            />
-          </Link>
-
-          {/* Mobile Icons */}
-          <div style={{ display: "flex", gap: "20px", alignItems: "center" }}>
-            <button
-              onClick={() => {
-                setMobileSearchOpen(!mobileSearchOpen);
-                setMobileFiltersOpen(false);
-              }}
-              style={{
-                background: "none",
-                border: "none",
-                color: "black",
-                cursor: "pointer",
-                fontSize: "22px",
-                padding: 0,
-              }}
-            >
-              <FiSearch />
-            </button>
-
-            <button
-              onClick={() => {
-                setMobileFiltersOpen(!mobileFiltersOpen);
-                setMobileSearchOpen(false);
-              }}
-              style={{
-                background: "none",
-                border: "none",
-                color: "black",
-                cursor: "pointer",
-                fontSize: "22px",
-                padding: 0,
-              }}
-            >
-              <FiSliders />
-            </button>
-
-            <Link href="/login" style={{ color: "black", fontSize: "14px" }}>
-              Login
-            </Link>
-
-            <Link
-              href="/cart"
-              style={{ position: "relative", color: "black", fontSize: "22px" }}
-            >
-              <FiShoppingCart />
-              {cartCount > 0 && (
-                <span
-                  style={{
-                    position: "absolute",
-                    top: "-6px",
-                    right: "-8px",
-                    backgroundColor: "#1a1a2e",
-                    color: "white",
-                    fontSize: "10px",
-                    fontWeight: "bold",
-                    borderRadius: "50%",
-                    width: "16px",
-                    height: "16px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-          </div>
-        </div>
-
-        {/* Mobile Search Dropdown */}
-        {mobileSearchOpen && (
-          <form
-            onSubmit={handleSearch}
-            style={{ marginTop: "12px", display: "flex" }}
-          >
-            <input
-              type="text"
-              placeholder="Search vinyl..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              autoFocus
-              style={{
-                flex: 1,
-                padding: "8px 12px",
-                borderRadius: "4px 0 0 4px",
-                backgroundColor: "#f5f3f0",
-                color: "#1a1a2e",
-                fontSize: "14px",
-                outline: "none",
-                border: "none",
-              }}
-            />
-            <button
-              type="submit"
-              style={{
-                padding: "8px 12px",
-                backgroundColor: "#1a1a2e",
-                color: "white",
-                borderRadius: "0 4px 4px 0",
-                fontSize: "14px",
-                border: "none",
-                cursor: "pointer",
-              }}
-            >
-              Search
-            </button>
-          </form>
-        )}
-
-        {/* Mobile Filters Dropdown */}
-        {mobileFiltersOpen && (
-          <div
-            style={{
-              marginTop: "12px",
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "12px",
-              fontSize: "14px",
-            }}
-          >
-            <Link
-              href="/shop"
-              onClick={() => setMobileFiltersOpen(false)}
-              style={{ color: "black" }}
-            >
-              All
-            </Link>
-            {GENRES.map((genre) => (
-              <Link
-                key={genre.label}
-                href={`/shop?genre=${encodeURIComponent(genre.value)}`}
-                onClick={() => setMobileFiltersOpen(false)}
-                style={{ color: "black" }}
-              >
-                {genre.label}
-              </Link>
-            ))}
-            {COLLECTIONS.length > 0 && <span style={{ color: "#999" }}>|</span>}
-            {COLLECTIONS.map((collection) => (
-              <Link
-                key={collection.label}
-                href={collection.href}
-                onClick={() => setMobileFiltersOpen(false)}
-                style={{ color: "black" }}
-              >
-                {collection.label}
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-    </nav>
+      {/* Phone: genre panel */}
+      {mobileFiltersOpen && (
+        <HStack gap={1} wrap="wrap" paddingInline={4} paddingBlockEnd={3} className="sm:hidden">
+          {genreLinks(() => setMobileFiltersOpen(false))}
+        </HStack>
+      )}
+    </VStack>
   );
 }

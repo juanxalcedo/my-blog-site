@@ -42,8 +42,9 @@ export default function Home() {
   // AppShell paints the theme's black page and holds the top nav.
   // Layout centers the content at a comfortable max width.
   // The VStack keeps Layout + Footer as one block so the page grows to fit both.
+  // mobileNav={false}: our Navbar has its own phone layout, so no extra ☰ drawer.
   return (
-    <AppShell height="auto" variant="wash" topNav={<Navbar />}>
+    <AppShell height="auto" variant="wash" topNav={<Navbar />} mobileNav={false}>
       <VStack gap={0}>
         <Layout
           height="auto"

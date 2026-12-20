@@ -15,7 +15,6 @@ const GENRES = [
   { label: "House", value: "House" },
   { label: "Techno", value: "Techno" },
   { label: "Tech House", value: "Tech House" },
-  { label: "Drum & Bass", value: "Drum & Bass" },
 ];
 
 export default function Navbar() {

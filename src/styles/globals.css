@@ -42,7 +42,8 @@
  */
 @layer base {
   body {
-    background-color: var(--secondary);
+    /* The theme's page color (black). Unmigrated pages paint their own background. */
+    background-color: var(--color-background-body);
     color: var(--text-primary);
     font-family: system-ui, -apple-system, sans-serif;
     line-height: 1.6;

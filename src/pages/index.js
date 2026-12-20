@@ -2,8 +2,16 @@ import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
-import Link from "next/link";
 import { supabase } from "../../lib/supabaseClient";
+import { AppShell } from "@astryxdesign/core/AppShell";
+import { Layout, LayoutContent, VStack, HStack } from "@astryxdesign/core/Layout";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Card } from "@astryxdesign/core/Card";
+import { AspectRatio } from "@astryxdesign/core/AspectRatio";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { Center } from "@astryxdesign/core/Center";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { Button } from "@astryxdesign/core/Button";
 
 export default function Home() {
   const [recentProducts, setRecentProducts] = useState([]);
@@ -31,119 +39,74 @@ export default function Home() {
     fetchData();
   }, []);
 
+  // AppShell paints the theme's black page and holds the top nav.
+  // Layout centers the content at a comfortable max width.
+  // The VStack keeps Layout + Footer as one block so the page grows to fit both.
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5f3f0]">
-      <Navbar />
+    <AppShell height="auto" variant="wash" topNav={<Navbar />}>
+      <VStack gap={0}>
+        <Layout
+          height="auto"
+          contentWidth={1200}
+          content={
+            <LayoutContent padding={6}>
+              <VStack gap={6}>
+                {/* Section header: title + link to the full shop */}
+                <HStack hAlign="between" vAlign="center" gap={4}>
+                  <Heading level={1}>Recently added</Heading>
+                  <Button label="View all" href="/shop" />
+                </HStack>
 
-      <main className="flex-grow">
-        {/* Recently Added Section */}
-        <div style={{ padding: "48px 48px 64px 48px" }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginBottom: "16px",
-            }}
-          >
-            <h2 className="text-xl sm:text-3xl font-bold" style={{ color: "#1a1a2e" }}>
-              Recently Added
-            </h2>
-            <Link
-              href="/shop"
-              style={{
-                display: "inline-block",
-                backgroundColor: "#1a1a2e",
-                color: "#FCFAFA",
-                padding: "10px 24px",
-                borderRadius: "4px",
-                fontWeight: "600",
-                transition: "opacity 0.2s",
-              }}
-              onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
-              onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-            >
-              <span className="sm:hidden">All</span>
-              <span className="hidden sm:inline">View All</span>
-            </Link>
-          </div>
+                {loading ? (
+                  <ProductGrid>
+                    {Array.from({ length: 6 }).map((_, i) => (
+                      <SkeletonCard key={i} index={i} />
+                    ))}
+                  </ProductGrid>
+                ) : recentProducts.length === 0 ? (
+                  <Center padding={10}>
+                    <Text color="secondary">No records available right now.</Text>
+                  </Center>
+                ) : (
+                  <ProductGrid>
+                    {recentProducts.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </ProductGrid>
+                )}
+              </VStack>
+            </LayoutContent>
+          }
+        />
+        <Footer />
+      </VStack>
+    </AppShell>
+  );
+}
 
-          {loading ? (
-            <>
-              <style>{`
-                @keyframes shimmer {
-                  0% { background-position: -400px 0; }
-                  100% { background-position: 400px 0; }
-                }
-                .skeleton-shimmer {
-                  background: linear-gradient(90deg, #ece9e4 25%, #f5f3f0 50%, #ece9e4 75%);
-                  background-size: 800px 100%;
-                  animation: shimmer 1.4s infinite linear;
-                }
-              `}</style>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-16">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      backgroundColor: "#FCFAFA",
-                      borderRadius: "8px",
-                      border: "1px solid #e0e0e0",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {/* Image placeholder */}
-                    <div
-                      className="skeleton-shimmer"
-                      style={{ height: "200px", width: "100%" }}
-                    />
-                    <div style={{ padding: "16px" }}>
-                      {/* Title */}
-                      <div
-                        className="skeleton-shimmer"
-                        style={{
-                          height: "16px",
-                          borderRadius: "4px",
-                          marginBottom: "8px",
-                          width: "70%",
-                        }}
-                      />
-                      {/* Artist */}
-                      <div
-                        className="skeleton-shimmer"
-                        style={{
-                          height: "13px",
-                          borderRadius: "4px",
-                          marginBottom: "12px",
-                          width: "50%",
-                        }}
-                      />
-                      {/* Price */}
-                      <div
-                        className="skeleton-shimmer"
-                        style={{
-                          height: "18px",
-                          borderRadius: "4px",
-                          width: "30%",
-                        }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : recentProducts.length === 0 ? (
-            <p className="text-[#666666] text-center">No products available</p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-16">
-              {recentProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          )}
-        </div>
-      </main>
-      <Footer />
-    </div>
+// Responsive grid: as many columns as fit (at least 220px each), up to 4.
+function ProductGrid({ children }) {
+  return (
+    <Grid columns={{ minWidth: 220, max: 4 }} gap={6}>
+      {children}
+    </Grid>
+  );
+}
+
+// Grey placeholder in the same shape as ProductCard, shown while loading.
+function SkeletonCard({ index }) {
+  return (
+    <Card padding={0}>
+      <VStack gap={0}>
+        <AspectRatio ratio={1}>
+          <Skeleton radius="none" index={index} />
+        </AspectRatio>
+        <VStack gap={2} padding={4}>
+          <Skeleton height={12} width="50%" index={index} />
+          <Skeleton height={18} width="80%" index={index} />
+          <Skeleton height={20} width="30%" index={index} />
+        </VStack>
+      </VStack>
+    </Card>
   );
 }

@@ -9,12 +9,12 @@ import { Text } from "@astryxdesign/core/Text";
 import { Link } from "@astryxdesign/core/Link";
 import { Button } from "@astryxdesign/core/Button";
 
-// "VG+ · 2019": condition and release year, whichever exist.
-function conditionAndYear(product) {
+// "Techno · VG+ · 2019": genre, condition and release year, whichever exist.
+function recordDetails(product) {
   const year = product.release_date
     ? new Date(product.release_date).getFullYear()
     : null;
-  return [product.condition, year].filter(Boolean).join(" · ");
+  return [product.genre, product.condition, year].filter(Boolean).join(" · ");
 }
 
 // "1 copy" / "3 copies". Shown only when we know the stock.
@@ -39,7 +39,7 @@ export default function ProductCard({ product }) {
   };
 
   const href = `/shop/${product.id}`;
-  const details = conditionAndYear(product);
+  const details = recordDetails(product);
   const copies = copiesLabel(product.stock_quantity);
 
   return (
@@ -66,7 +66,7 @@ export default function ProductCard({ product }) {
             title wraps to two lines. */}
         <StackItem size="fill">
           <VStack gap={3} padding={4} height="100%" justify="between">
-            {/* Artist, title, condition · year */}
+            {/* Artist, title, genre · condition · year */}
             <VStack gap={1}>
               <Text type="supporting" color="secondary" maxLines={1}>
                 {product.artist}

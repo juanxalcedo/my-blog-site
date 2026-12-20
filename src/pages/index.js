@@ -2,13 +2,10 @@ import { useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
+import { ProductGrid, ProductGridSkeleton } from "@/components/ProductGrid";
 import { supabase } from "../../lib/supabaseClient";
 import { AppShell } from "@astryxdesign/core/AppShell";
 import { Layout, LayoutContent, VStack, HStack } from "@astryxdesign/core/Layout";
-import { Grid } from "@astryxdesign/core/Grid";
-import { Card } from "@astryxdesign/core/Card";
-import { AspectRatio } from "@astryxdesign/core/AspectRatio";
-import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Center } from "@astryxdesign/core/Center";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Button } from "@astryxdesign/core/Button";
@@ -59,11 +56,7 @@ export default function Home() {
                 </HStack>
 
                 {loading ? (
-                  <ProductGrid>
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <SkeletonCard key={i} index={i} />
-                    ))}
-                  </ProductGrid>
+                  <ProductGridSkeleton count={6} />
                 ) : recentProducts.length === 0 ? (
                   <Center padding={10}>
                     <Text color="secondary">No records available right now.</Text>
@@ -82,32 +75,5 @@ export default function Home() {
         <Footer />
       </VStack>
     </AppShell>
-  );
-}
-
-// Responsive grid: as many columns as fit (at least 220px each), up to 4.
-function ProductGrid({ children }) {
-  return (
-    <Grid columns={{ minWidth: 220, max: 4 }} gap={6}>
-      {children}
-    </Grid>
-  );
-}
-
-// Grey placeholder in the same shape as ProductCard, shown while loading.
-function SkeletonCard({ index }) {
-  return (
-    <Card padding={0}>
-      <VStack gap={0}>
-        <AspectRatio ratio={1}>
-          <Skeleton radius="none" index={index} />
-        </AspectRatio>
-        <VStack gap={2} padding={4}>
-          <Skeleton height={12} width="50%" index={index} />
-          <Skeleton height={18} width="80%" index={index} />
-          <Skeleton height={20} width="30%" index={index} />
-        </VStack>
-      </VStack>
-    </Card>
   );
 }

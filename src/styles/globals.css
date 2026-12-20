@@ -12,12 +12,9 @@
 @import "tailwindcss";
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
-/* The theme's own CSS (theme.css + fonts.css) is imported by src/astryx-themes.js. */
+/* The 3K theme's built CSS is imported in src/pages/_app.js, right after this file. */
 
-/* reset.css follows the OS light/dark setting; our pages don't (yet), so pin light. */
-:where(html:not([data-theme])) {
-  color-scheme: light;
-}
+/* Dark mode: _document.js sets <html data-theme="dark">; the 3K theme is dark-only. */
 
 :root {
   --primary: #f5f3f0;
@@ -65,6 +62,19 @@
   button {
     font-family: inherit;
     cursor: pointer;
+  }
+
+  /*
+   * The 3K theme gives bare <h1>-<h6>/<p> its own (light, dark-mode) text color
+   * and sizes. Pages not yet migrated expect these tags to inherit from their
+   * parent, as before, so text on their light cards stays readable.
+   * Remove once every page uses Astryx <Heading>/<Text>.
+   */
+  :where(h1, h2, h3, h4, h5, h6, p) {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
   }
 
   /* Scrollbar */

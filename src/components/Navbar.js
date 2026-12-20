@@ -110,7 +110,9 @@ export default function Navbar() {
                 width={480}
                 height={229}
                 priority
-                className="h-12 w-auto"
+                // Hover: grows to 110% smoothly. motion-safe: skipped for
+                // visitors who turned on "reduce motion" on their device.
+                className="h-12 w-auto motion-safe:transition-transform motion-safe:hover:scale-110"
               />
             }
           />

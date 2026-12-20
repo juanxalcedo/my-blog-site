@@ -105,10 +105,10 @@ export default function Navbar() {
             logoLabel="3K Records home"
             logo={
               <Image
-                src="/images/3klogo-header.jpg"
+                src="/images/3Kheader-nav.png"
                 alt=""
                 width={480}
-                height={300}
+                height={229}
                 priority
                 className="h-12 w-auto"
               />

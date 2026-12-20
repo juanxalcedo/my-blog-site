@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/router";
 import { supabase } from "../../../lib/supabaseClient";
+import { FiCheckCircle } from "react-icons/fi";
+import AuthCard from "@/components/AuthCard";
+import { VStack } from "@astryxdesign/core/Layout";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
 
 export default function AuthConfirm() {
   const router = useRouter();
@@ -35,115 +40,40 @@ export default function AuthConfirm() {
   }, []);
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: "#f5f3f0",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "24px",
-      }}
-    >
-      <div
-        style={{
-          backgroundColor: "#FCFAFA",
-          borderRadius: "12px",
-          padding: "40px",
-          width: "100%",
-          maxWidth: "400px",
-          boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
-          textAlign: "center",
-        }}
-      >
+    <AuthCard>
+      <VStack gap={4} hAlign="center">
         {status === "verifying" && (
-          <>
-            <p style={{ fontSize: "16px", color: "#666666" }}>
-              Verifying your email…
-            </p>
-          </>
+          <Text color="secondary" display="block" justify="center">
+            Verifying your email…
+          </Text>
         )}
 
         {status === "success" && (
           <>
-            <div style={{ fontSize: "48px", marginBottom: "16px" }}>✓</div>
-            <h2
-              style={{
-                fontSize: "22px",
-                fontWeight: "800",
-                color: "#1a1a2e",
-                marginBottom: "12px",
-              }}
-            >
-              Email Confirmed!
-            </h2>
-            <p
-              style={{
-                fontSize: "14px",
-                color: "#666666",
-                marginBottom: "28px",
-              }}
-            >
+            <Icon icon={FiCheckCircle} size="lg" color="accent" />
+            <Heading level={1} justify="center">
+              Email confirmed
+            </Heading>
+            <Text color="secondary" display="block" justify="center">
               Your account is active. Welcome to 3K Records.
-            </p>
-            <Link
-              href="/shop"
-              style={{
-                display: "inline-block",
-                backgroundColor: "#1a1a2e",
-                color: "#FCFAFA",
-                borderRadius: "6px",
-                padding: "13px 32px",
-                fontSize: "15px",
-                fontWeight: "700",
-                textDecoration: "none",
-              }}
-            >
-              Browse the Shop
-            </Link>
+            </Text>
+            <Button label="Browse the shop" variant="primary" size="lg" href="/shop" />
           </>
         )}
 
         {status === "error" && (
           <>
-            <h2
-              style={{
-                fontSize: "22px",
-                fontWeight: "800",
-                color: "#1a1a2e",
-                marginBottom: "12px",
-              }}
-            >
-              Link Expired
-            </h2>
-            <p
-              style={{
-                fontSize: "14px",
-                color: "#666666",
-                marginBottom: "28px",
-              }}
-            >
-              This confirmation link has expired or already been used. Please
-              sign up again or contact support.
-            </p>
-            <Link
-              href="/signup"
-              style={{
-                display: "inline-block",
-                backgroundColor: "#1a1a2e",
-                color: "#FCFAFA",
-                borderRadius: "6px",
-                padding: "13px 32px",
-                fontSize: "15px",
-                fontWeight: "700",
-                textDecoration: "none",
-              }}
-            >
-              Back to Sign Up
-            </Link>
+            <Heading level={1} justify="center">
+              Link expired
+            </Heading>
+            <Text color="secondary" display="block" justify="center">
+              This confirmation link has expired or already been used. Please sign up again or
+              contact support.
+            </Text>
+            <Button label="Back to sign up" variant="primary" size="lg" href="/signup" />
           </>
         )}
-      </div>
-    </div>
+      </VStack>
+    </AuthCard>
   );
 }

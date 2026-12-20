@@ -108,6 +108,9 @@ export default function ProductDetail() {
     : null;
 
   const stock = product.stock_quantity;
+  // The most copies someone can pick: what's in stock (no cap if stock is unknown).
+  const maxQuantity = stock == null ? Infinity : stock;
+  const isSoldOut = maxQuantity < 1;
   const availability =
     stock == null
       ? null
@@ -166,15 +169,17 @@ export default function ProductDetail() {
                 isIconOnly
                 icon={<Icon icon={FiMinus} size="sm" />}
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                isDisabled={quantity <= 1}
+                isDisabled={quantity <= 1 || isSoldOut}
               />
               <Center width={80}>
                 <NumberInput
                   label="Quantity"
                   isLabelHidden
                   value={quantity}
-                  onChange={(value) => setQuantity(Math.max(1, value))}
+                  onChange={(value) => setQuantity(Math.min(maxQuantity, Math.max(1, value)))}
                   min={1}
+                  max={stock == null ? undefined : Math.max(1, stock)}
+                  isDisabled={isSoldOut}
                   isIntegerOnly
                 />
               </Center>
@@ -183,11 +188,13 @@ export default function ProductDetail() {
                 variant="ghost"
                 isIconOnly
                 icon={<Icon icon={FiPlus} size="sm" />}
-                onClick={() => setQuantity(quantity + 1)}
+                onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
+                isDisabled={quantity >= maxQuantity}
               />
             </HStack>
             <Button
-              label="Add to cart"
+              label={isSoldOut ? "Sold out" : "Add to cart"}
+              isDisabled={isSoldOut}
               variant="primary"
               size="lg"
               width="100%"

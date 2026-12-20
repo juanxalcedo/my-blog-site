@@ -1,4 +1,20 @@
+/*
+ * Cascade-layer order. This line MUST stay above `@import "tailwindcss"`.
+ * Lowest priority first:
+ *   reset        – Astryx's browser reset
+ *   theme, base  – Tailwind's variables and preflight reset (+ our old globals below)
+ *   astryx-base  – Astryx component styles
+ *   astryx-theme – Astryx theme tokens (colors, spacing, fonts)
+ *   components, utilities – Tailwind classes, so a className can still override on purpose
+ */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
+
 @import "tailwindcss";
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+/* The 3K theme's built CSS is imported in src/pages/_app.js, right after this file. */
+
+/* Dark mode: _document.js sets <html data-theme="dark">; the 3K theme is dark-only. */
 
 :root {
   --primary: #f5f3f0;
@@ -9,67 +25,76 @@
   --border: #e0e0e0;
 }
 
+/* --color-accent was removed here: Astryx owns that token name, and no page used it. */
 @theme inline {
   --color-primary: var(--primary);
   --color-secondary: var(--secondary);
-  --color-accent: var(--accent);
+  /* bg-page: the 3K theme's page color (black), for the shared header/footer. */
+  --color-page: var(--color-background-body);
   --font-sans: system-ui, -apple-system, sans-serif;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/*
+ * Legacy global styles for pages not yet moved to Astryx.
+ * They live in the `base` layer so they sit BELOW Astryx components.
+ * (Left unlayered, they would override every Astryx component.)
+ * The old `* { margin: 0; padding: 0 }` reset and the global `button:hover`
+ * lift were removed: Astryx/Tailwind already reset margins, and both rules
+ * would strip padding from or move Astryx buttons.
+ */
+@layer base {
+  body {
+    /* The theme's page color (black). Unmigrated pages paint their own background. */
+    background-color: var(--color-background-body);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+  }
 
-body {
-  background-color: var(--secondary);
-  color: var(--text-primary);
-  font-family: system-ui, -apple-system, sans-serif;
-  line-height: 1.6;
-}
+  a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
 
-a {
-  color: var(--accent);
-  text-decoration: none;
-  transition: color 0.2s;
-}
+  a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+  }
 
-a:hover {
-  color: var(--primary);
-  text-decoration: underline;
-}
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
 
-button {
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.2s;
-}
+  /*
+   * The 3K theme gives bare <h1>-<h6>/<p> its own (light, dark-mode) text color
+   * and sizes. Pages not yet migrated expect these tags to inherit from their
+   * parent, as before, so text on their light cards stays readable.
+   * Remove once every page uses Astryx <Heading>/<Text>.
+   */
+  :where(h1, h2, h3, h4, h5, h6, p) {
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
 
-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(115, 115, 130, 0.2);
-}
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
 
-/* Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
+  ::-webkit-scrollbar-track {
+    background: var(--secondary);
+  }
 
-::-webkit-scrollbar-track {
-  background: var(--secondary);
-}
+  ::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 4px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: var(--accent);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--primary);
-}
-
-@media (min-width: 640px) {
-  .footer-contact { justify-self: center; }
-  .footer-connect { justify-self: end; }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+  }
 }

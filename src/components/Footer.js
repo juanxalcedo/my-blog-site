@@ -1,5 +1,26 @@
 import { FaInstagram, FaSoundcloud, FaYoutube } from "react-icons/fa";
+import { SiDiscogs } from "react-icons/si";
 import { useState } from "react";
+import { VStack, HStack } from "@astryxdesign/core/Layout";
+import { Grid } from "@astryxdesign/core/Grid";
+import { Center } from "@astryxdesign/core/Center";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { Link } from "@astryxdesign/core/Link";
+import { Divider } from "@astryxdesign/core/Divider";
+import { IconButton } from "@astryxdesign/core/IconButton";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Button } from "@astryxdesign/core/Button";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { Banner } from "@astryxdesign/core/Banner";
+
+const SOCIAL_LINKS = [
+  { label: "Instagram", href: "https://www.instagram.com/3k.recordshop/", icon: FaInstagram },
+  { label: "SoundCloud", href: "https://on.soundcloud.com/7yAUOmSgqY14QZQgHI", icon: FaSoundcloud },
+  { label: "YouTube", href: "https://www.youtube.com/@3k.recordshop", icon: FaYoutube },
+  { label: "Discogs store", href: "https://www.discogs.com/seller/3k.recordshop/profile", icon: SiDiscogs },
+];
 
 export default function Footer() {
   const [modal, setModal] = useState(null); // null | "email" | "issue"
@@ -17,6 +38,7 @@ export default function Footer() {
     setStatus(null);
   };
 
+  // Unchanged: same request to /api/send-contact-email.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setStatus("loading");
@@ -37,352 +59,123 @@ export default function Footer() {
   };
 
   return (
-    <footer
-      className="py-8 mt-12"
-      style={{
-        backgroundColor: "#FCFAFA",
-        boxShadow: "0 -2px 4px rgba(0,0,0,0.1)",
-      }}
-    >
-      <div style={{ paddingLeft: "16px", paddingRight: "16px" }}>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
-          {/* Brand */}
-          <div>
-            <h3
-              className="text-2xl font-bold mb-2"
-              style={{ color: "#1a1a2e" }}
-            >
-              3K Records
-            </h3>
-            <p className="text-sm" style={{ color: "#666666" }}>
-              Electronic music vinyl records.
-            </p>
-          </div>
+    // as="footer": keeps the page's footer landmark for screen readers.
+    // bg-page: the theme's page color, also on pages not yet migrated.
+    <VStack as="footer" gap={0} paddingBlock={8} paddingInline={6} className="bg-page">
+      {/* Centers the footer content at the same max width as the pages */}
+      <Center axis="horizontal">
+        <VStack gap={6} width="100%" maxWidth={1152}>
+          <Divider />
 
-          {/* Contact Us */}
-          <div className="footer-contact">
-            <h4 className="font-semibold mb-4" style={{ color: "#1a1a2e" }}>
-              Contact Us
-            </h4>
-            <ul className="text-sm space-y-3">
-              <li>
-                <button
-                  onClick={() => openModal("issue")}
-                  className="hover:opacity-60 transition"
-                  style={{
-                    background: "none",
-                    border: "none",
-                    padding: 0,
-                    cursor: "pointer",
-                    color: "#1a1a2e",
-                    fontSize: "14px",
-                  }}
-                >
-                  Report an Issue
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => openModal("email")}
-                  className="hover:opacity-60 transition"
-                  style={{
-                    background: "none",
-                    border: "none",
-                    padding: 0,
-                    cursor: "pointer",
-                    color: "#1a1a2e",
-                    fontSize: "14px",
-                  }}
-                >
-                  Email
-                </button>
-              </li>
-            </ul>
-          </div>
+          <Grid columns={{ minWidth: 200, max: 3 }} gap={8}>
+            {/* Brand */}
+            <VStack gap={2}>
+              <Heading level={2}>3K Records</Heading>
+              <Text color="secondary">Electronic music vinyl records.</Text>
+            </VStack>
 
-          {/* Connect */}
-          <div className="footer-connect">
-            <h4 className="font-semibold mb-4" style={{ color: "#1a1a2e" }}>
-              Connect
-            </h4>
-            <div
-              className="flex gap-4 text-lg"
-              style={{ color: "#1a1a2e", alignItems: "center" }}
-            >
-              <a
-                href="https://www.instagram.com/3k.recordshop/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:opacity-60 transition"
-                style={{ color: "#1a1a2e" }}
-              >
-                <FaInstagram />
-              </a>
-              <a
-                href="https://on.soundcloud.com/7yAUOmSgqY14QZQgHI"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:opacity-60 transition"
-                style={{ color: "#1a1a2e" }}
-              >
-                <FaSoundcloud />
-              </a>
-              <a
-                href="https://www.youtube.com/@3k.recordshop"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:opacity-60 transition"
-                style={{ color: "#1a1a2e" }}
-              >
-                <FaYoutube />
-              </a>
-              <a
-                href="https://www.discogs.com/seller/3k.recordshop/profile"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:opacity-60 transition"
-                style={{ color: "#1a1a2e" }}
-              >
-                💿
-              </a>
-            </div>
-          </div>
-        </div>
+            {/* Contact Us: each opens the contact form */}
+            <VStack gap={3} hAlign="start">
+              <Heading level={3}>Contact us</Heading>
+              <Link color="secondary" onClick={() => openModal("issue")}>
+                Report an issue
+              </Link>
+              <Link color="secondary" onClick={() => openModal("email")}>
+                Email
+              </Link>
+            </VStack>
 
-        <div
-          className="border-t pt-6 text-center text-sm"
-          style={{ borderColor: "#e0e0e0", color: "#666666" }}
-        >
-          <p>
-            &copy; {new Date().getFullYear()} 3K Record Shop. All rights
-            reserved.
-          </p>
-        </div>
-      </div>
-      {/* Contact / Issue Modal */}
-      {modal && (
-        <div
-          onClick={closeModal}
-          style={{
-            position: "fixed",
-            inset: 0,
-            backgroundColor: "rgba(0,0,0,0.5)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 1000,
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              backgroundColor: "#FCFAFA",
-              borderRadius: "8px",
-              padding: "32px",
-              width: "100%",
-              maxWidth: "460px",
-              boxShadow: "0 4px 24px rgba(0,0,0,0.18)",
-            }}
-          >
-            <h2
-              style={{
-                color: "#1a1a2e",
-                fontSize: "20px",
-                fontWeight: "700",
-                marginBottom: "20px",
-              }}
-            >
-              {modal === "issue" ? "Report an Issue" : "Email Us"}
-            </h2>
-
-            {status === "success" ? (
-              <div style={{ textAlign: "center", padding: "20px 0" }}>
-                <p
-                  style={{
-                    color: "#1a1a2e",
-                    fontWeight: "600",
-                    marginBottom: "8px",
-                  }}
-                >
-                  Message sent!
-                </p>
-                <p
-                  style={{
-                    color: "#666",
-                    fontSize: "14px",
-                    marginBottom: "20px",
-                  }}
-                >
-                  We&apos;ll get back to you as soon as possible.
-                </p>
-                <button
-                  onClick={closeModal}
-                  style={{
-                    backgroundColor: "#1a1a2e",
-                    color: "#FCFAFA",
-                    border: "none",
-                    borderRadius: "4px",
-                    padding: "10px 24px",
-                    cursor: "pointer",
-                    fontSize: "14px",
-                  }}
-                >
-                  Close
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit}>
-                <div style={{ marginBottom: "14px" }}>
-                  <label
-                    style={{
-                      display: "block",
-                      fontSize: "13px",
-                      fontWeight: "600",
-                      color: "#1a1a2e",
-                      marginBottom: "4px",
-                    }}
-                  >
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    style={{
-                      width: "100%",
-                      padding: "8px 12px",
-                      borderRadius: "4px",
-                      border: "1px solid #ccc",
-                      fontSize: "14px",
-                      color: "#1a1a2e",
-                      backgroundColor: "#f5f3f0",
-                      boxSizing: "border-box",
-                    }}
+            {/* Connect: social icons, open in a new tab */}
+            <VStack gap={3} hAlign="start">
+              <Heading level={3}>Connect</Heading>
+              <HStack gap={1}>
+                {SOCIAL_LINKS.map((social) => (
+                  <IconButton
+                    key={social.label}
+                    label={social.label}
+                    tooltip={social.label}
+                    variant="ghost"
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    icon={<Icon icon={social.icon} />}
                   />
-                </div>
+                ))}
+              </HStack>
+            </VStack>
+          </Grid>
 
-                <div style={{ marginBottom: "14px" }}>
-                  <label
-                    style={{
-                      display: "block",
-                      fontSize: "13px",
-                      fontWeight: "600",
-                      color: "#1a1a2e",
-                      marginBottom: "4px",
-                    }}
-                  >
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={form.email}
-                    onChange={(e) =>
-                      setForm({ ...form, email: e.target.value })
-                    }
-                    style={{
-                      width: "100%",
-                      padding: "8px 12px",
-                      borderRadius: "4px",
-                      border: "1px solid #ccc",
-                      fontSize: "14px",
-                      color: "#1a1a2e",
-                      backgroundColor: "#f5f3f0",
-                      boxSizing: "border-box",
-                    }}
-                  />
-                </div>
+          <Divider />
+          <Text type="supporting" color="secondary" justify="center" display="block">
+            &copy; {new Date().getFullYear()} 3K Record Shop. All rights reserved.
+          </Text>
+        </VStack>
+      </Center>
 
-                <div style={{ marginBottom: "20px" }}>
-                  <label
-                    style={{
-                      display: "block",
-                      fontSize: "13px",
-                      fontWeight: "600",
-                      color: "#1a1a2e",
-                      marginBottom: "4px",
-                    }}
-                  >
-                    Message
-                  </label>
-                  <textarea
-                    required
-                    rows={5}
-                    value={form.message}
-                    onChange={(e) =>
-                      setForm({ ...form, message: e.target.value })
-                    }
-                    style={{
-                      width: "100%",
-                      padding: "8px 12px",
-                      borderRadius: "4px",
-                      border: "1px solid #ccc",
-                      fontSize: "14px",
-                      color: "#1a1a2e",
-                      backgroundColor: "#f5f3f0",
-                      resize: "vertical",
-                      boxSizing: "border-box",
-                    }}
-                  />
-                </div>
+      {/* Contact / Issue form, in an Astryx Dialog.
+          purpose="form": clicking outside doesn't close it and lose the typing. */}
+      <Dialog
+        isOpen={modal !== null}
+        onOpenChange={(isOpen) => !isOpen && closeModal()}
+        purpose="form"
+        width={460}
+      >
+        <DialogHeader
+          title={modal === "issue" ? "Report an issue" : "Email us"}
+          onOpenChange={(isOpen) => !isOpen && closeModal()}
+        />
+        {status === "success" ? (
+          <VStack gap={4} padding={4} hAlign="center">
+            <Text weight="semibold">Message sent!</Text>
+            <Text color="secondary">We&apos;ll get back to you as soon as possible.</Text>
+            <Button label="Close" variant="primary" onClick={closeModal} />
+          </VStack>
+        ) : (
+          <form onSubmit={handleSubmit}>
+            <VStack gap={4} padding={4}>
+              <TextInput
+                label="Name"
+                isRequired
+                required
+                autoComplete="name"
+                value={form.name}
+                onChange={(value) => setForm({ ...form, name: value })}
+              />
+              <TextInput
+                label="Email"
+                type="email"
+                isRequired
+                required
+                autoComplete="email"
+                value={form.email}
+                onChange={(value) => setForm({ ...form, email: value })}
+              />
+              <TextArea
+                label="Message"
+                rows={5}
+                isRequired
+                required
+                value={form.message}
+                onChange={(value) => setForm({ ...form, message: value })}
+              />
 
-                {status === "error" && (
-                  <p
-                    style={{
-                      color: "#e05c5c",
-                      fontSize: "13px",
-                      marginBottom: "12px",
-                    }}
-                  >
-                    Something went wrong. Please try again.
-                  </p>
-                )}
+              {status === "error" && (
+                <Banner status="error" title="Something went wrong. Please try again." />
+              )}
 
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "10px",
-                    justifyContent: "flex-end",
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={closeModal}
-                    style={{
-                      backgroundColor: "transparent",
-                      border: "1px solid #ccc",
-                      borderRadius: "4px",
-                      padding: "9px 20px",
-                      cursor: "pointer",
-                      fontSize: "14px",
-                      color: "#1a1a2e",
-                    }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={status === "loading"}
-                    style={{
-                      backgroundColor: "#1a1a2e",
-                      color: "#FCFAFA",
-                      border: "none",
-                      borderRadius: "4px",
-                      padding: "9px 20px",
-                      cursor: status === "loading" ? "not-allowed" : "pointer",
-                      fontSize: "14px",
-                      opacity: status === "loading" ? 0.7 : 1,
-                    }}
-                  >
-                    {status === "loading" ? "Sending..." : "Send"}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
-    </footer>
+              <HStack gap={2} hAlign="end">
+                <Button label="Cancel" onClick={closeModal} />
+                <Button
+                  type="submit"
+                  label={status === "loading" ? "Sending..." : "Send"}
+                  variant="primary"
+                  isLoading={status === "loading"}
+                />
+              </HStack>
+            </VStack>
+          </form>
+        )}
+      </Dialog>
+    </VStack>
   );
 }

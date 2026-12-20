@@ -1,9 +1,16 @@
-import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { useCart } from "../../context/CartContext";
+import { FiCheckCircle } from "react-icons/fi";
+import { AppShell } from "@astryxdesign/core/AppShell";
+import { Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
+import { Center } from "@astryxdesign/core/Center";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { Banner } from "@astryxdesign/core/Banner";
 
 export default function Success() {
   const router = useRouter();
@@ -55,35 +62,45 @@ export default function Success() {
     sendConfirmationEmail();
   }, [session_id]);
 
+  // Same frame as the other pages: black page, header, centered content, footer.
   return (
-    <>
-      <Navbar />
-      <div className="flex flex-col items-center justify-center min-h-screen bg-white">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-green-600 mb-4">
-            ✓ Payment Successful!
-          </h1>
-          <p className="text-xl text-gray-600 mb-4">
-            Thank you for your purchase. You'll receive an email confirmation
-            shortly.
-          </p>
-          {emailStatus === "failed" && (
-            <p className="text-sm text-red-600 mb-4 font-semibold">
-              ⚠️ We had trouble sending your confirmation email. Please check
-              your email or contact support.
-            </p>
-          )}
-          <p className="text-sm text-gray-500 mb-8">
-            Order details have been sent to your email address.
-          </p>
-          <Link href="/shop">
-            <button className="bg-blue-600 text-white px-6 py-3 rounded font-bold">
-              Continue Shopping
-            </button>
-          </Link>
-        </div>
-      </div>
-      <Footer />
-    </>
+    <AppShell height="auto" variant="wash" topNav={<Navbar />} mobileNav={false}>
+      <VStack gap={0}>
+        <Layout
+          height="auto"
+          contentWidth={1200}
+          content={
+            <LayoutContent padding={6}>
+              <Center padding={10}>
+                <VStack gap={4} hAlign="center" maxWidth={560}>
+                  <Icon icon={FiCheckCircle} size="lg" color="accent" />
+                  <Heading level={1} justify="center">
+                    Payment successful
+                  </Heading>
+                  <Text type="large" color="secondary" display="block" justify="center">
+                    Thank you for your purchase. You&apos;ll receive an email confirmation
+                    shortly.
+                  </Text>
+
+                  {emailStatus === "failed" && (
+                    <Banner
+                      status="warning"
+                      title="We had trouble sending your confirmation email."
+                      description="Please check your email or contact support."
+                    />
+                  )}
+
+                  <Text type="supporting" color="secondary" display="block" justify="center">
+                    Order details have been sent to your email address.
+                  </Text>
+                  <Button label="Continue shopping" variant="primary" size="lg" href="/shop" />
+                </VStack>
+              </Center>
+            </LayoutContent>
+          }
+        />
+        <Footer />
+      </VStack>
+    </AppShell>
   );
 }

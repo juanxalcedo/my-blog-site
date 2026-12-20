@@ -9,8 +9,11 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@astryxdesign/core": "^0.7.30",
+    "@astryxdesign/theme-neutral": "^0.7.30",
     "@stripe/react-stripe-js": "^6.1.0",
     "@stripe/stripe-js": "^9.1.0",
+    "@stylexjs/stylex": "^0.19.2",
     "@supabase/supabase-js": "^2.89.0",
     "gray-matter": "^4.0.3",
     "next": "^16.1.1",
@@ -23,6 +26,7 @@
     "stripe": "^22.0.1"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "^0.7.30",
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "eslint": "^9",

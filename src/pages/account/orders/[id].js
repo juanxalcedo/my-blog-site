@@ -1,22 +1,26 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import Link from "next/link";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import { supabaseClient } from "../../../../lib/supabaseClient";
+import PageFrame from "@/components/PageFrame";
+import { VStack, HStack } from "@astryxdesign/core/Layout";
+import { StackItem } from "@astryxdesign/core/Stack";
+import { Center } from "@astryxdesign/core/Center";
+import { Card } from "@astryxdesign/core/Card";
+import { AspectRatio } from "@astryxdesign/core/AspectRatio";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Breadcrumbs, BreadcrumbItem } from "@astryxdesign/core/Breadcrumbs";
+import { Heading, Text } from "@astryxdesign/core/Text";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Skeleton } from "@astryxdesign/core/Skeleton";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
 
-const PAGE_BG = "#f5f3f0";
-const CARD_BG = "#FCFAFA";
-const PRIMARY = "#1a1a2e";
-const SECONDARY = "#666666";
-const BORDER = "#e0e0e0";
-
+// How each order status is shown: a coloured dot and a label.
 const STATUS_COLORS = {
-  pending: { bg: "#fef9c3", color: "#854d0e", label: "Pending" },
-  paid: { bg: "#dcfce7", color: "#166534", label: "Paid" },
-  shipped: { bg: "#dbeafe", color: "#1e40af", label: "Shipped" },
-  delivered: { bg: "#f0fdf4", color: "#15803d", label: "Delivered" },
-  cancelled: { bg: "#fee2e2", color: "#b91c1c", label: "Cancelled" },
+  pending: { variant: "warning", label: "Pending" },
+  paid: { variant: "success", label: "Paid" },
+  shipped: { variant: "accent", label: "Shipped" },
+  delivered: { variant: "neutral", label: "Delivered" },
+  cancelled: { variant: "error", label: "Cancelled" },
 };
 
 export default function OrderDetails() {
@@ -62,305 +66,127 @@ export default function OrderDetails() {
     ? STATUS_COLORS[order.status] || STATUS_COLORS.pending
     : null;
 
+  const address = order?.shipping_address;
+
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        backgroundColor: PAGE_BG,
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      <Navbar />
-      <main
-        style={{
-          flex: 1,
-          maxWidth: "800px",
-          width: "100%",
-          margin: "0 auto",
-          padding: "48px 24px",
-        }}
-      >
-        <Link
-          href="/account/orders"
-          style={{
-            fontSize: "13px",
-            color: SECONDARY,
-            textDecoration: "none",
-            display: "inline-block",
-            marginBottom: "24px",
-          }}
-        >
-          {"← Back to Orders"}
-        </Link>
+    <PageFrame contentWidth={800}>
+      <VStack gap={6}>
+        <Breadcrumbs variant="supporting">
+          <BreadcrumbItem href="/account/orders">My orders</BreadcrumbItem>
+          <BreadcrumbItem>
+            {order ? `Order #${order.id.slice(0, 8).toUpperCase()}` : "Order"}
+          </BreadcrumbItem>
+        </Breadcrumbs>
 
         {loading ? (
-          <div
-            style={{ textAlign: "center", padding: "48px 0", color: SECONDARY }}
-          >
-            Loading...
-          </div>
+          <VStack gap={4}>
+            <Skeleton height={28} width="40%" />
+            <Skeleton height={16} width="30%" />
+            <Skeleton height={160} />
+          </VStack>
         ) : error ? (
-          <div
-            style={{
-              color: "#b91c1c",
-              backgroundColor: "#fde8e8",
-              border: "1px solid #f5c6c6",
-              borderRadius: "8px",
-              padding: "16px",
-            }}
-          >
-            {error}
-          </div>
+          <Banner status="error" title={error} />
         ) : !order ? (
-          <div
-            style={{ textAlign: "center", padding: "48px 0", color: SECONDARY }}
-          >
-            Order not found.
-          </div>
+          <Center padding={10}>
+            <Text color="secondary">Order not found.</Text>
+          </Center>
         ) : (
           <>
-            {/* Header */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-                marginBottom: "28px",
-                flexWrap: "wrap",
-                gap: "12px",
-              }}
-            >
-              <div>
-                <h1
-                  style={{
-                    fontSize: "22px",
-                    fontWeight: "800",
-                    color: PRIMARY,
-                    marginBottom: "4px",
-                  }}
-                >
-                  Order #{order.id.slice(0, 8).toUpperCase()}
-                </h1>
-                <p style={{ fontSize: "13px", color: SECONDARY }}>
+            {/* Header: order number, date, status */}
+            <HStack hAlign="between" vAlign="start" gap={3} wrap="wrap">
+              <VStack gap={1}>
+                <Heading level={1}>Order #{order.id.slice(0, 8).toUpperCase()}</Heading>
+                <Text color="secondary">
                   Placed on{" "}
                   {new Date(order.created_at).toLocaleDateString("en-US", {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
                   })}
-                </p>
-              </div>
-              <span
-                style={{
-                  backgroundColor: status.bg,
-                  color: status.color,
-                  fontSize: "13px",
-                  fontWeight: "700",
-                  padding: "6px 14px",
-                  borderRadius: "20px",
-                  alignSelf: "flex-start",
-                }}
-              >
-                {status.label}
-              </span>
-            </div>
+                </Text>
+              </VStack>
+              <HStack gap={2} vAlign="center">
+                <StatusDot variant={status.variant} label={status.label} />
+                <Text weight="semibold">{status.label}</Text>
+              </HStack>
+            </HStack>
 
-            {/* Items card */}
-            <div
-              style={{
-                backgroundColor: CARD_BG,
-                border: `1px solid ${BORDER}`,
-                borderRadius: "10px",
-                marginBottom: "16px",
-                overflow: "hidden",
-              }}
-            >
-              <div
-                style={{
-                  padding: "16px 20px",
-                  borderBottom: `1px solid ${BORDER}`,
-                }}
-              >
-                <h2
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: "700",
-                    color: PRIMARY,
-                  }}
-                >
-                  Items
-                </h2>
-              </div>
-
-              {order.order_items?.map((item, i) => (
-                <div
-                  key={item.id}
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    padding: "14px 20px",
-                    borderBottom:
-                      i < order.order_items.length - 1
-                        ? `1px solid ${BORDER}`
-                        : "none",
-                    gap: "12px",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "14px",
-                    }}
-                  >
+            {/* Items */}
+            <Card padding={6}>
+              <VStack gap={4}>
+                <Heading level={2}>Items</Heading>
+                {order.order_items?.map((item) => (
+                  <HStack key={item.id} gap={3} vAlign="center">
                     {item.products?.image_url && (
-                      <img
-                        src={item.products.image_url}
-                        alt={item.products?.title}
-                        style={{
-                          width: "56px",
-                          height: "56px",
-                          objectFit: "cover",
-                          borderRadius: "6px",
-                          border: `1px solid ${BORDER}`,
-                        }}
-                      />
+                      <VStack width={56}>
+                        <Card padding={0}>
+                          <AspectRatio ratio={1} fit="cover">
+                            <img src={item.products.image_url} alt={item.products?.title} />
+                          </AspectRatio>
+                        </Card>
+                      </VStack>
                     )}
-                    <div>
-                      <p
-                        style={{
-                          fontSize: "14px",
-                          fontWeight: "700",
-                          color: PRIMARY,
-                          marginBottom: "2px",
-                        }}
-                      >
-                        {item.products?.title || "Unknown Product"}
-                      </p>
-                      <p style={{ fontSize: "13px", color: SECONDARY }}>
-                        {item.products?.artist} &mdash; Qty: {item.quantity}
-                      </p>
-                    </div>
-                  </div>
-                  <p
-                    style={{
-                      fontSize: "14px",
-                      fontWeight: "700",
-                      color: PRIMARY,
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    ${(item.price_at_purchase * item.quantity).toFixed(2)}
-                  </p>
-                </div>
-              ))}
+                    <StackItem size="fill">
+                      <VStack gap={0}>
+                        <Text weight="semibold" maxLines={1}>
+                          {item.products?.title || "Unknown Product"}
+                        </Text>
+                        <Text type="supporting" color="secondary">
+                          {item.products?.artist} &mdash; Qty: {item.quantity}
+                        </Text>
+                      </VStack>
+                    </StackItem>
+                    <Text weight="semibold" hasTabularNumbers>
+                      ${(item.price_at_purchase * item.quantity).toFixed(2)}
+                    </Text>
+                  </HStack>
+                ))}
+                <Divider />
+                <HStack hAlign="between">
+                  <Text type="large" weight="bold">
+                    Total
+                  </Text>
+                  <Text type="large" weight="bold" hasTabularNumbers>
+                    ${Number(order.total_amount).toFixed(2)}
+                  </Text>
+                </HStack>
+              </VStack>
+            </Card>
 
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  padding: "14px 20px",
-                  borderTop: `1px solid ${BORDER}`,
-                  backgroundColor: "#f9f8f7",
-                }}
-              >
-                <p
-                  style={{
-                    fontSize: "15px",
-                    fontWeight: "800",
-                    color: PRIMARY,
-                  }}
-                >
-                  Total
-                </p>
-                <p
-                  style={{
-                    fontSize: "15px",
-                    fontWeight: "800",
-                    color: PRIMARY,
-                  }}
-                >
-                  ${Number(order.total_amount).toFixed(2)}
-                </p>
-              </div>
-            </div>
-
-            {/* Shipping card */}
-            <div
-              style={{
-                backgroundColor: CARD_BG,
-                border: `1px solid ${BORDER}`,
-                borderRadius: "10px",
-                overflow: "hidden",
-              }}
-            >
-              <div
-                style={{
-                  padding: "16px 20px",
-                  borderBottom: `1px solid ${BORDER}`,
-                }}
-              >
-                <h2
-                  style={{
-                    fontSize: "14px",
-                    fontWeight: "700",
-                    color: PRIMARY,
-                  }}
-                >
-                  Shipping Address
-                </h2>
-              </div>
-              <div
-                style={{
-                  padding: "16px 20px",
-                  fontSize: "14px",
-                  color: PRIMARY,
-                  lineHeight: "1.7",
-                }}
-              >
-                {order.shipping_address ? (
-                  typeof order.shipping_address === "object" ? (
-                    <>
-                      {order.shipping_address.name && (
-                        <p>{order.shipping_address.name}</p>
-                      )}
-                      {order.shipping_address.line1 && (
-                        <p>{order.shipping_address.line1}</p>
-                      )}
-                      {order.shipping_address.line2 && (
-                        <p>{order.shipping_address.line2}</p>
-                      )}
-                      <p>
-                        {[
-                          order.shipping_address.city,
-                          order.shipping_address.state,
-                          order.shipping_address.postal_code,
-                        ]
+            {/* Shipping address */}
+            <Card padding={6}>
+              <VStack gap={3}>
+                <Heading level={2}>Shipping address</Heading>
+                {address ? (
+                  typeof address === "object" ? (
+                    <VStack gap={1}>
+                      {address.name && <Text>{address.name}</Text>}
+                      {address.line1 && <Text>{address.line1}</Text>}
+                      {address.line2 && <Text>{address.line2}</Text>}
+                      <Text>
+                        {[address.city, address.state, address.postal_code]
                           .filter(Boolean)
                           .join(", ")}
-                      </p>
-                      {order.shipping_address.country && (
-                        <p>{order.shipping_address.country}</p>
-                      )}
-                    </>
+                      </Text>
+                      {address.country && <Text>{address.country}</Text>}
+                    </VStack>
                   ) : (
-                    <p style={{ whiteSpace: "pre-line" }}>
-                      {order.shipping_address}
-                    </p>
+                    <VStack gap={1}>
+                      {String(address)
+                        .split("\n")
+                        .map((line, i) => (
+                          <Text key={i}>{line}</Text>
+                        ))}
+                    </VStack>
                   )
                 ) : (
-                  <p style={{ color: SECONDARY }}>
-                    No shipping address on file.
-                  </p>
+                  <Text color="secondary">No shipping address on file.</Text>
                 )}
-              </div>
-            </div>
+              </VStack>
+            </Card>
           </>
         )}
-      </main>
-      <Footer />
-    </div>
+      </VStack>
+    </PageFrame>
   );
 }

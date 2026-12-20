@@ -1,7 +1,12 @@
+// globals.css must be the FIRST import: it declares the CSS layer order.
 import "@/styles/globals.css";
 import { CartProvider } from "@/context/CartContext";
 import { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/router";
+import { Theme } from "@astryxdesign/core/theme";
+import { LinkProvider } from "@astryxdesign/core/Link";
+import { themes, defaultThemeSlug } from "@/astryx-themes";
 import { supabase } from "../../lib/supabaseClient";
 
 function MyApp({ Component, pageProps }) {
@@ -28,10 +33,16 @@ function MyApp({ Component, pageProps }) {
     });
   }, []);
 
+  // Theme: gives every Astryx component its colors, spacing and fonts.
+  // LinkProvider: makes Astryx links use Next's <Link> (fast page changes).
   return (
-    <CartProvider>
-      <Component {...pageProps} />
-    </CartProvider>
+    <Theme theme={themes[defaultThemeSlug]} mode="light">
+      <LinkProvider component={Link}>
+        <CartProvider>
+          <Component {...pageProps} />
+        </CartProvider>
+      </LinkProvider>
+    </Theme>
   );
 }
 
